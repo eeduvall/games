@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Space Invaders</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -23,11 +19,11 @@
 
         .game-container {
             text-align: center;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255,255,255,0.05);
             padding: 2rem;
             border-radius: 20px;
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
             backdrop-filter: blur(10px);
         }
 
@@ -35,46 +31,64 @@
             color: #fff;
             margin-bottom: 1rem;
             font-size: 2.5rem;
-            text-shadow: 0 0 20px rgba(100, 200, 255, 0.8);
+            text-shadow: 0 0 20px rgba(100,200,255,0.8);
             letter-spacing: 3px;
         }
+
+        /* Username prompt */
+        .username-prompt {
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .username-prompt label { font-weight: bold; color: rgba(255,255,255,0.8); }
+        .username-prompt input {
+            padding: 0.5rem 1rem;
+            border: 2px solid rgba(100,200,255,0.5);
+            border-radius: 20px;
+            font-size: 1rem;
+            outline: none;
+            width: 160px;
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            transition: border-color 0.2s;
+        }
+        .username-prompt input:focus { border-color: #64c8ff; }
 
         .score-board {
             display: flex;
             justify-content: space-around;
             margin-bottom: 1.5rem;
             padding: 1rem;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0,0,0,0.4);
             border-radius: 10px;
-            border: 1px solid rgba(100, 200, 255, 0.2);
+            border: 1px solid rgba(100,200,255,0.2);
         }
-
-        .score-item {
-            text-align: center;
-        }
-
+        .score-item { text-align: center; }
         .score-label {
             font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255,255,255,0.5);
             margin-bottom: 0.3rem;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
-
         .score-value {
             font-size: 1.8rem;
             font-weight: bold;
             color: #64c8ff;
-            text-shadow: 0 0 10px rgba(100, 200, 255, 0.6);
+            text-shadow: 0 0 10px rgba(100,200,255,0.6);
         }
 
         #gameCanvas {
-            border: 2px solid rgba(100, 200, 255, 0.4);
+            border: 2px solid rgba(100,200,255,0.4);
             border-radius: 10px;
             background: #000;
             display: block;
             margin: 0 auto;
-            box-shadow: 0 0 30px rgba(100, 200, 255, 0.15);
+            box-shadow: 0 0 30px rgba(100,200,255,0.15);
         }
 
         .controls {
@@ -94,58 +108,52 @@
             cursor: pointer;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-
-        .start-button {
-            background: linear-gradient(135deg, #64c8ff 0%, #0080ff 100%);
-            color: white;
-        }
-
-        .start-button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(100, 200, 255, 0.5);
-        }
-
-        .back-button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .back-button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
+        .start-button { background: linear-gradient(135deg, #64c8ff 0%, #0080ff 100%); color: white; }
+        .start-button:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(100,200,255,0.5); }
+        .back-button  { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .back-button:hover  { transform: scale(1.05); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
 
         .instructions {
             margin-top: 1.5rem;
             padding: 1rem;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(0,0,0,0.3);
             border-radius: 10px;
-            color: rgba(255, 255, 255, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
         }
+        .instructions h3 { margin-bottom: 0.5rem; color: rgba(255,255,255,0.9); }
+        .instructions p  { margin: 0.3rem 0; font-size: 0.95rem; }
 
-        .instructions h3 {
-            margin-bottom: 0.5rem;
-            color: rgba(255, 255, 255, 0.9);
+        /* Leaderboard */
+        .leaderboard {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(0,0,0,0.35);
+            border-radius: 10px;
+            border: 1px solid rgba(100,200,255,0.15);
+            text-align: left;
         }
-
-        .instructions p {
-            margin: 0.3rem 0;
-            font-size: 0.95rem;
+        .leaderboard h3 {
+            text-align: center;
+            color: #64c8ff;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
         }
+        .leaderboard table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .leaderboard th {
+            color: rgba(255,255,255,0.5);
+            padding: 0.3rem 0.5rem;
+            border-bottom: 2px solid rgba(100,200,255,0.2);
+            text-align: left;
+        }
+        .leaderboard td { padding: 0.35rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); }
+        .leaderboard tr:last-child td { border-bottom: none; }
+        .leaderboard .rank { font-weight: bold; color: #64c8ff; width: 30px; }
+        .leaderboard .pts  { font-weight: bold; color: #b0ff64; text-align: right; }
+        .leaderboard .empty { text-align: center; color: rgba(255,255,255,0.3); padding: 0.8rem; }
 
         /* Modal overlay */
-        .overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.75);
-            z-index: 999;
-        }
-
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 999; }
         .overlay.show { display: block; }
 
         .modal {
@@ -155,39 +163,23 @@
             left: 50%;
             transform: translate(-50%, -50%);
             background: #1a1a2e;
-            border: 1px solid rgba(100, 200, 255, 0.4);
+            border: 1px solid rgba(100,200,255,0.4);
             padding: 2rem 3rem;
             border-radius: 15px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(100, 200, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(100,200,255,0.1);
             text-align: center;
             z-index: 1000;
             color: white;
+            min-width: 280px;
         }
-
-        .modal.show {
-            display: block;
-            animation: popIn 0.3s ease-out;
-        }
-
-        .modal h2 {
-            font-size: 2rem;
-            margin-bottom: 0.8rem;
-            letter-spacing: 2px;
-        }
-
+        .modal.show { display: block; animation: popIn 0.3s ease-out; }
+        .modal h2 { font-size: 2rem; margin-bottom: 0.8rem; letter-spacing: 2px; }
         .modal h2.win  { color: #64c8ff; text-shadow: 0 0 15px rgba(100,200,255,0.7); }
         .modal h2.lose { color: #ff4d4d; text-shadow: 0 0 15px rgba(255,77,77,0.7); }
-
-        .modal p {
-            font-size: 1.1rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 1.5rem;
-        }
-
-        .modal p span {
-            color: #64c8ff;
-            font-weight: bold;
-        }
+        .modal p { font-size: 1.1rem; color: rgba(255,255,255,0.7); margin-bottom: 0.6rem; }
+        .modal p span { color: #64c8ff; font-weight: bold; }
+        .modal .saved-msg { font-size: 0.9rem; color: #b0ff64; min-height: 1.2em; margin-bottom: 1rem; }
+        .modal .buttons { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 
         @keyframes popIn {
             from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
@@ -205,13 +197,18 @@
     <div class="game-container">
         <h1>👾 Space Invaders</h1>
 
+        <div class="username-prompt">
+            <label for="usernameInput">Player:</label>
+            <input type="text" id="usernameInput" placeholder="Enter your name" maxlength="24" />
+        </div>
+
         <div class="score-board">
             <div class="score-item">
                 <div class="score-label">Score</div>
                 <div class="score-value" id="score">0</div>
             </div>
             <div class="score-item">
-                <div class="score-label">High Score</div>
+                <div class="score-label">Personal Best</div>
                 <div class="score-value" id="highScore">0</div>
             </div>
             <div class="score-item">
@@ -231,6 +228,18 @@
             <button class="back-button" onclick="window.location.href='index.html'">Back to Menu</button>
         </div>
 
+        <div class="leaderboard">
+            <h3>🏆 Top 10 Leaderboard</h3>
+            <table>
+                <thead>
+                    <tr><th class="rank">#</th><th>Player</th><th class="pts">Score</th></tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr><td colspan="3" class="empty">Loading…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
         <div class="instructions">
             <h3>How to Play</h3>
             <p>⬅️ ➡️ Arrow Keys to move &nbsp;|&nbsp; Space to shoot</p>
@@ -242,385 +251,282 @@
     <div class="overlay" id="overlay"></div>
     <div class="modal" id="modal">
         <h2 id="modalTitle">Game Over</h2>
-        <p id="modalBody">Your Score: <span id="finalScore">0</span></p>
-        <button class="start-button" onclick="restartGame()">Play Again</button>
+        <p id="modalBody">Final Score: <span id="finalScore">0</span></p>
+        <p class="saved-msg" id="savedMsg"></p>
+        <div class="buttons">
+            <button class="start-button" onclick="restartGame()">Play Again</button>
+        </div>
     </div>
 
     <script>
     (() => {
-        // ── Canvas setup ──────────────────────────────────────────────────────
-        const canvas  = document.getElementById('gameCanvas');
-        const ctx     = canvas.getContext('2d');
-        const W = canvas.width;
-        const H = canvas.height;
+        // ── API ───────────────────────────────────────────────────────────────
+        const API       = '/api';
+        const GAME_NAME = 'space-invaders';
+
+        // ── Canvas ────────────────────────────────────────────────────────────
+        const canvas = document.getElementById('gameCanvas');
+        const ctx    = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
 
         // ── DOM refs ──────────────────────────────────────────────────────────
-        const scoreEl     = document.getElementById('score');
-        const highScoreEl = document.getElementById('highScore');
-        const livesEl     = document.getElementById('lives');
-        const waveEl      = document.getElementById('wave');
-        const startBtn    = document.getElementById('startButton');
-        const overlay     = document.getElementById('overlay');
-        const modal       = document.getElementById('modal');
-        const modalTitle  = document.getElementById('modalTitle');
-        const modalBody   = document.getElementById('modalBody');
-        const finalScore  = document.getElementById('finalScore');
+        const scoreEl        = document.getElementById('score');
+        const highScoreEl    = document.getElementById('highScore');
+        const livesEl        = document.getElementById('lives');
+        const waveEl         = document.getElementById('wave');
+        const startBtn       = document.getElementById('startButton');
+        const overlay        = document.getElementById('overlay');
+        const modal          = document.getElementById('modal');
+        const modalTitle     = document.getElementById('modalTitle');
+        const modalBody      = document.getElementById('modalBody');
+        const finalScoreEl   = document.getElementById('finalScore');
+        const savedMsgEl     = document.getElementById('savedMsg');
+        const usernameInput  = document.getElementById('usernameInput');
+        const leaderboardBody = document.getElementById('leaderboardBody');
 
         // ── Constants ─────────────────────────────────────────────────────────
-        const PLAYER_W   = 40;
-        const PLAYER_H   = 20;
-        const PLAYER_SPD = 5;
-        const BULLET_SPD = 8;
-        const ALIEN_COLS = 9;
-        const ALIEN_ROWS = 4;
-        const ALIEN_W    = 32;
-        const ALIEN_H    = 24;
-        const ALIEN_PAD_X = 12;
-        const ALIEN_PAD_Y = 14;
-        const ALIEN_DROP  = 18;
+        const PLAYER_W = 40, PLAYER_H = 20, PLAYER_SPD = 5, BULLET_SPD = 8;
+        const ALIEN_COLS = 9, ALIEN_ROWS = 4;
+        const ALIEN_W = 32, ALIEN_H = 24, ALIEN_PAD_X = 12, ALIEN_PAD_Y = 14, ALIEN_DROP = 18;
 
         // ── State ─────────────────────────────────────────────────────────────
-        let score, highScore, lives, wave;
+        let score, highScore = 0, lives, wave;
         let player, bullets, alienBullets, aliens;
         let alienDir, alienSpeed, alienMoveTimer, alienMoveInterval;
-        let running = false;
-        let animId  = null;
-        let keys    = {};
+        let running = false, animId = null, keys = {}, shootCooldown = 0, lastTime = 0;
 
-        highScore = parseInt(localStorage.getItem('siHighScore') || '0');
-        highScoreEl.textContent = highScore;
+        // ── Username ──────────────────────────────────────────────────────────
+        usernameInput.value = localStorage.getItem('playerName') || '';
+        usernameInput.addEventListener('change', () => {
+            localStorage.setItem('playerName', usernameInput.value.trim());
+            loadPersonalBest();
+        });
+        function getUsername() { return usernameInput.value.trim() || 'Anonymous'; }
 
-        // ── Alien sprite drawing ──────────────────────────────────────────────
-        // Three types drawn with canvas paths — no images needed
+        // ── API helpers ───────────────────────────────────────────────────────
+        async function submitScore(username, scoreVal) {
+            try {
+                const res  = await fetch(`${API}/scores`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, game: GAME_NAME, score: scoreVal })
+                });
+                const json = await res.json();
+                if (!json.success) throw new Error(json.error);
+                return json.data;
+            } catch (e) { console.error('submitScore:', e); return null; }
+        }
+
+        async function loadPersonalBest() {
+            try {
+                const res  = await fetch(`${API}/scores/best/${encodeURIComponent(getUsername())}?game=${GAME_NAME}`);
+                const json = await res.json();
+                if (json.success) { highScore = json.data.best || 0; highScoreEl.textContent = highScore; }
+            } catch (_) {}
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const res  = await fetch(`${API}/scores/leaderboard?game=${GAME_NAME}&limit=10`);
+                const json = await res.json();
+                if (!json.success) throw new Error(json.error);
+                renderLeaderboard(json.data);
+            } catch (_) {
+                leaderboardBody.innerHTML = '<tr><td colspan="3" class="empty">Could not load leaderboard.</td></tr>';
+            }
+        }
+
+        function renderLeaderboard(rows) {
+            if (!rows.length) {
+                leaderboardBody.innerHTML = '<tr><td colspan="3" class="empty">No scores yet — be the first!</td></tr>';
+                return;
+            }
+            leaderboardBody.innerHTML = rows.map((r, i) => `
+                <tr>
+                    <td class="rank">${i + 1}</td>
+                    <td>${r.username.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</td>
+                    <td class="pts">${r.score}</td>
+                </tr>`).join('');
+        }
+
+        // ── Alien drawing ─────────────────────────────────────────────────────
         function drawAlien(x, y, type, frame) {
             ctx.save();
             ctx.translate(x + ALIEN_W / 2, y + ALIEN_H / 2);
-
             if (type === 0) {
-                // Top row — squid-like
                 ctx.fillStyle = frame ? '#ff6ec7' : '#ff4da6';
-                ctx.beginPath();
-                ctx.ellipse(0, -2, 8, 7, 0, 0, Math.PI * 2);
-                ctx.fill();
-                // tentacles
-                const tx = frame ? [-10, -4, 4, 10] : [-8, -2, 2, 8];
-                tx.forEach((ox, i) => {
-                    ctx.fillRect(ox - 2, 5, 4, 6);
-                });
-                // eyes
-                ctx.fillStyle = '#000';
-                ctx.fillRect(-5, -4, 3, 3);
-                ctx.fillRect(2, -4, 3, 3);
+                ctx.beginPath(); ctx.ellipse(0, -2, 8, 7, 0, 0, Math.PI * 2); ctx.fill();
+                (frame ? [-10,-4,4,10] : [-8,-2,2,8]).forEach(ox => ctx.fillRect(ox-2, 5, 4, 6));
+                ctx.fillStyle = '#000'; ctx.fillRect(-5,-4,3,3); ctx.fillRect(2,-4,3,3);
             } else if (type === 1) {
-                // Middle rows — crab-like
                 ctx.fillStyle = frame ? '#64c8ff' : '#3ab0ff';
-                // body
-                ctx.fillRect(-10, -6, 20, 12);
-                // claws
-                if (frame) {
-                    ctx.fillRect(-16, -10, 6, 8);
-                    ctx.fillRect(10, -10, 6, 8);
-                } else {
-                    ctx.fillRect(-16, -4, 6, 8);
-                    ctx.fillRect(10, -4, 6, 8);
-                }
-                // eyes
-                ctx.fillStyle = '#000';
-                ctx.fillRect(-6, -3, 3, 3);
-                ctx.fillRect(3, -3, 3, 3);
-                // feet
+                ctx.fillRect(-10,-6,20,12);
+                if (frame) { ctx.fillRect(-16,-10,6,8); ctx.fillRect(10,-10,6,8); }
+                else       { ctx.fillRect(-16,-4,6,8);  ctx.fillRect(10,-4,6,8);  }
+                ctx.fillStyle = '#000'; ctx.fillRect(-6,-3,3,3); ctx.fillRect(3,-3,3,3);
                 ctx.fillStyle = frame ? '#64c8ff' : '#3ab0ff';
-                ctx.fillRect(-8, 6, 4, 5);
-                ctx.fillRect(4, 6, 4, 5);
+                ctx.fillRect(-8,6,4,5); ctx.fillRect(4,6,4,5);
             } else {
-                // Bottom rows — octopus-like
                 ctx.fillStyle = frame ? '#b0ff64' : '#80e020';
-                // dome
-                ctx.beginPath();
-                ctx.arc(0, -4, 10, Math.PI, 0);
-                ctx.fill();
-                // body
-                ctx.fillRect(-10, -4, 20, 10);
-                // legs
-                const legs = frame ? [-9, -3, 3, 9] : [-10, -4, 4, 10];
-                legs.forEach(lx => {
-                    ctx.fillRect(lx, 6, 3, 6);
-                });
-                // eyes
-                ctx.fillStyle = '#000';
-                ctx.fillRect(-5, -6, 3, 3);
-                ctx.fillRect(2, -6, 3, 3);
+                ctx.beginPath(); ctx.arc(0,-4,10,Math.PI,0); ctx.fill();
+                ctx.fillRect(-10,-4,20,10);
+                (frame ? [-9,-3,3,9] : [-10,-4,4,10]).forEach(lx => ctx.fillRect(lx,6,3,6));
+                ctx.fillStyle = '#000'; ctx.fillRect(-5,-6,3,3); ctx.fillRect(2,-6,3,3);
             }
-
             ctx.restore();
         }
 
-        // ── Player drawing ────────────────────────────────────────────────────
         function drawPlayer(x, y) {
-            ctx.save();
-            ctx.translate(x + PLAYER_W / 2, y + PLAYER_H / 2);
-            // body
+            ctx.save(); ctx.translate(x + PLAYER_W/2, y + PLAYER_H/2);
             ctx.fillStyle = '#64c8ff';
-            ctx.fillRect(-PLAYER_W / 2, 2, PLAYER_W, PLAYER_H - 4);
-            // cannon
-            ctx.fillRect(-4, -PLAYER_H / 2, 8, PLAYER_H / 2 + 2);
-            // base nubs
-            ctx.fillRect(-PLAYER_W / 2, PLAYER_H / 2 - 4, 10, 4);
-            ctx.fillRect(PLAYER_W / 2 - 10, PLAYER_H / 2 - 4, 10, 4);
+            ctx.fillRect(-PLAYER_W/2, 2, PLAYER_W, PLAYER_H-4);
+            ctx.fillRect(-4, -PLAYER_H/2, 8, PLAYER_H/2+2);
+            ctx.fillRect(-PLAYER_W/2, PLAYER_H/2-4, 10, 4);
+            ctx.fillRect(PLAYER_W/2-10, PLAYER_H/2-4, 10, 4);
             ctx.restore();
         }
 
-        // ── Init / reset ──────────────────────────────────────────────────────
+        // ── Init ──────────────────────────────────────────────────────────────
         function initGame() {
-            score = 0;
-            lives = 3;
-            wave  = 1;
-            updateHUD();
-
-            player = { x: W / 2 - PLAYER_W / 2, y: H - 50 };
-            bullets      = [];
-            alienBullets = [];
-            spawnAliens();
+            score = 0; lives = 3; wave = 1;
+            player = { x: W/2 - PLAYER_W/2, y: H-50 };
+            bullets = []; alienBullets = [];
+            updateHUD(); spawnAliens();
         }
 
         function spawnAliens() {
             aliens = [];
-            const totalW = ALIEN_COLS * (ALIEN_W + ALIEN_PAD_X) - ALIEN_PAD_X;
-            const startX = (W - totalW) / 2;
-            const startY = 60;
-
-            for (let r = 0; r < ALIEN_ROWS; r++) {
-                for (let c = 0; c < ALIEN_COLS; c++) {
-                    const type = r === 0 ? 0 : r <= 2 ? 1 : 2;
-                    aliens.push({
-                        x: startX + c * (ALIEN_W + ALIEN_PAD_X),
-                        y: startY + r * (ALIEN_H + ALIEN_PAD_Y),
-                        type,
-                        alive: true,
-                        frame: 0
-                    });
-                }
-            }
-
-            alienDir           = 1;
-            alienSpeed         = Math.min(0.6 + (wave - 1) * 0.15, 1.4);
-            alienMoveTimer     = 0;
-            alienMoveInterval  = Math.max(55 - (wave - 1) * 8, 18); // ms between steps
+            const totalW = ALIEN_COLS*(ALIEN_W+ALIEN_PAD_X)-ALIEN_PAD_X;
+            const startX = (W-totalW)/2, startY = 60;
+            for (let r = 0; r < ALIEN_ROWS; r++)
+                for (let c = 0; c < ALIEN_COLS; c++)
+                    aliens.push({ x: startX+c*(ALIEN_W+ALIEN_PAD_X), y: startY+r*(ALIEN_H+ALIEN_PAD_Y),
+                                   type: r===0?0:r<=2?1:2, alive: true, frame: 0 });
+            alienDir = 1;
+            alienSpeed = Math.min(0.6+(wave-1)*0.15, 1.4);
+            alienMoveTimer = 0;
+            alienMoveInterval = Math.max(55-(wave-1)*8, 18);
         }
 
         function updateHUD() {
-            scoreEl.textContent     = score;
-            highScoreEl.textContent = highScore;
-            livesEl.textContent     = lives;
-            waveEl.textContent      = wave;
+            scoreEl.textContent = score; highScoreEl.textContent = highScore;
+            livesEl.textContent = lives; waveEl.textContent = wave;
         }
 
-        // ── Game loop ─────────────────────────────────────────────────────────
-        let lastTime = 0;
-
+        // ── Loop ──────────────────────────────────────────────────────────────
         function loop(ts) {
             if (!running) return;
-            const dt = ts - lastTime;
-            lastTime = ts;
-
-            update(dt);
-            render();
+            const dt = ts - lastTime; lastTime = ts;
+            update(dt); render();
             animId = requestAnimationFrame(loop);
         }
 
-        // ── Update ────────────────────────────────────────────────────────────
-        let shootCooldown = 0;
-
         function update(dt) {
-            // Player movement
             if (keys['ArrowLeft'])  player.x = Math.max(0, player.x - PLAYER_SPD);
-            if (keys['ArrowRight']) player.x = Math.min(W - PLAYER_W, player.x + PLAYER_SPD);
-
-            // Shooting
+            if (keys['ArrowRight']) player.x = Math.min(W-PLAYER_W, player.x + PLAYER_SPD);
             shootCooldown -= dt;
             if ((keys[' '] || keys['Space']) && shootCooldown <= 0) {
-                bullets.push({ x: player.x + PLAYER_W / 2 - 2, y: player.y });
+                bullets.push({ x: player.x+PLAYER_W/2-2, y: player.y });
                 shootCooldown = 350;
             }
-
-            // Move player bullets
-            bullets = bullets.filter(b => {
-                b.y -= BULLET_SPD;
-                return b.y > -10;
-            });
-
-            // Move alien bullets
-            alienBullets = alienBullets.filter(b => {
-                b.y += b.spd;
-                return b.y < H + 10;
-            });
-
-            // Move aliens
+            bullets = bullets.filter(b => { b.y -= BULLET_SPD; return b.y > -10; });
+            alienBullets = alienBullets.filter(b => { b.y += b.spd; return b.y < H+10; });
             alienMoveTimer += dt;
-            if (alienMoveTimer >= alienMoveInterval) {
-                alienMoveTimer = 0;
-                moveAliens();
-            }
+            if (alienMoveTimer >= alienMoveInterval) { alienMoveTimer = 0; moveAliens(); }
 
-            // Alien random shooting
             const living = aliens.filter(a => a.alive);
-            if (living.length && Math.random() < 0.012 * (1 + (wave - 1) * 0.3)) {
-                const shooter = living[Math.floor(Math.random() * living.length)];
-                alienBullets.push({
-                    x: shooter.x + ALIEN_W / 2 - 2,
-                    y: shooter.y + ALIEN_H,
-                    spd: 3 + (wave - 1) * 0.4
-                });
+            if (living.length && Math.random() < 0.012*(1+(wave-1)*0.3)) {
+                const s = living[Math.floor(Math.random()*living.length)];
+                alienBullets.push({ x: s.x+ALIEN_W/2-2, y: s.y+ALIEN_H, spd: 3+(wave-1)*0.4 });
             }
 
-            // Bullet ↔ alien collision
             for (let b of bullets) {
                 for (let a of aliens) {
                     if (!a.alive) continue;
-                    if (b.x > a.x && b.x < a.x + ALIEN_W &&
-                        b.y > a.y && b.y < a.y + ALIEN_H) {
-                        a.alive = false;
-                        b.y = -999; // mark for removal
-                        const pts = a.type === 0 ? 30 : a.type === 1 ? 20 : 10;
-                        score += pts;
-                        if (score > highScore) {
-                            highScore = score;
-                            localStorage.setItem('siHighScore', highScore);
-                        }
+                    if (b.x>a.x && b.x<a.x+ALIEN_W && b.y>a.y && b.y<a.y+ALIEN_H) {
+                        a.alive = false; b.y = -999;
+                        score += a.type===0?30:a.type===1?20:10;
+                        if (score > highScore) highScore = score;
                         updateHUD();
                     }
                 }
             }
             bullets = bullets.filter(b => b.y > -10);
 
-            // Alien bullet ↔ player collision
             for (let b of alienBullets) {
-                if (b.x > player.x && b.x < player.x + PLAYER_W &&
-                    b.y > player.y && b.y < player.y + PLAYER_H) {
-                    b.y = H + 999;
-                    loseLife();
-                    if (!running) return;
+                if (b.x>player.x && b.x<player.x+PLAYER_W && b.y>player.y && b.y<player.y+PLAYER_H) {
+                    b.y = H+999; loseLife(); if (!running) return;
                 }
             }
-            alienBullets = alienBullets.filter(b => b.y < H + 10);
+            alienBullets = alienBullets.filter(b => b.y < H+10);
 
-            // Aliens reach bottom
             for (let a of aliens) {
-                if (a.alive && a.y + ALIEN_H >= player.y) {
-                    endGame(false);
-                    return;
-                }
+                if (a.alive && a.y+ALIEN_H >= player.y) { endGame(false); return; }
             }
-
-            // All aliens dead → next wave
             if (living.length === 0) {
-                wave++;
-                bullets      = [];
-                alienBullets = [];
-                spawnAliens();
-                updateHUD();
+                wave++; bullets = []; alienBullets = []; spawnAliens(); updateHUD();
             }
         }
 
         function moveAliens() {
             const living = aliens.filter(a => a.alive);
             if (!living.length) return;
-
-            // Toggle animation frame
             aliens.forEach(a => { a.frame ^= 1; });
-
             const leftmost  = Math.min(...living.map(a => a.x));
-            const rightmost = Math.max(...living.map(a => a.x + ALIEN_W));
-
+            const rightmost = Math.max(...living.map(a => a.x+ALIEN_W));
             let drop = false;
-            if (alienDir === 1 && rightmost + alienSpeed * 10 > W - 4) {
-                drop = true;
-                alienDir = -1;
-            } else if (alienDir === -1 && leftmost - alienSpeed * 10 < 4) {
-                drop = true;
-                alienDir = 1;
-            }
-
-            if (drop) {
-                aliens.forEach(a => { a.y += ALIEN_DROP; });
-            } else {
-                aliens.forEach(a => { a.x += alienDir * alienSpeed * 10; });
-            }
+            if (alienDir===1 && rightmost+alienSpeed*10 > W-4)  { drop=true; alienDir=-1; }
+            else if (alienDir===-1 && leftmost-alienSpeed*10 < 4) { drop=true; alienDir=1;  }
+            if (drop) aliens.forEach(a => { a.y += ALIEN_DROP; });
+            else      aliens.forEach(a => { a.x += alienDir*alienSpeed*10; });
         }
 
         function loseLife() {
-            lives--;
-            updateHUD();
-            if (lives <= 0) {
-                endGame(false);
-            } else {
-                // Brief flash — reset player position
-                player.x = W / 2 - PLAYER_W / 2;
-            }
+            lives--; updateHUD();
+            if (lives <= 0) endGame(false);
+            else player.x = W/2 - PLAYER_W/2;
         }
 
-        // ── Render ────────────────────────────────────────────────────────────
         function render() {
-            // Background
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, W, H);
-
-            // Stars (static seed for performance)
+            ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
             ctx.fillStyle = 'rgba(255,255,255,0.5)';
-            for (let i = 0; i < 60; i++) {
-                const sx = (i * 137 + 23) % W;
-                const sy = (i * 97  + 11) % H;
-                ctx.fillRect(sx, sy, 1, 1);
-            }
-
-            // Ground line
-            ctx.strokeStyle = 'rgba(100,200,255,0.3)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(0, H - 28);
-            ctx.lineTo(W, H - 28);
-            ctx.stroke();
-
-            // Aliens
-            aliens.forEach(a => {
-                if (a.alive) drawAlien(a.x, a.y, a.type, a.frame);
-            });
-
-            // Player
+            for (let i=0;i<60;i++) ctx.fillRect((i*137+23)%W,(i*97+11)%H,1,1);
+            ctx.strokeStyle='rgba(100,200,255,0.3)'; ctx.lineWidth=1;
+            ctx.beginPath(); ctx.moveTo(0,H-28); ctx.lineTo(W,H-28); ctx.stroke();
+            aliens.forEach(a => { if (a.alive) drawAlien(a.x,a.y,a.type,a.frame); });
             drawPlayer(player.x, player.y);
-
-            // Player bullets
-            ctx.fillStyle = '#fff';
-            bullets.forEach(b => {
-                ctx.fillRect(b.x, b.y, 4, 12);
-            });
-
-            // Alien bullets
-            alienBullets.forEach(b => {
-                ctx.fillStyle = '#ff4d4d';
-                ctx.fillRect(b.x, b.y, 4, 10);
-            });
+            ctx.fillStyle='#fff';
+            bullets.forEach(b => ctx.fillRect(b.x,b.y,4,12));
+            alienBullets.forEach(b => { ctx.fillStyle='#ff4d4d'; ctx.fillRect(b.x,b.y,4,10); });
         }
 
         // ── End / restart ─────────────────────────────────────────────────────
-        function endGame(won) {
+        async function endGame(won) {
             running = false;
             cancelAnimationFrame(animId);
-
-            finalScore.textContent = score;
+            finalScoreEl.textContent = score;
+            savedMsgEl.textContent   = '';
             if (won) {
                 modalTitle.textContent = '🎉 You Win!';
                 modalTitle.className   = 'win';
-                modalBody.innerHTML    = `Wave ${wave - 1} cleared! Score: <span>${score}</span>`;
+                modalBody.innerHTML    = `Wave ${wave-1} cleared! Score: <span>${score}</span>`;
             } else {
                 modalTitle.textContent = '💥 Game Over';
                 modalTitle.className   = 'lose';
                 modalBody.innerHTML    = `Final Score: <span>${score}</span>`;
             }
-
             overlay.classList.add('show');
             modal.classList.add('show');
             startBtn.textContent = 'Play Again';
+
+            const entry = await submitScore(getUsername(), score);
+            if (entry) {
+                savedMsgEl.textContent = `✅ Score saved for "${getUsername()}"!`;
+                await loadPersonalBest();
+                await loadLeaderboard();
+            } else {
+                savedMsgEl.textContent = '⚠️ Could not save score (server offline?).';
+            }
         }
 
         function restartGame() {
@@ -631,55 +537,34 @@
         window.restartGame = restartGame;
 
         function startGame() {
-            if (running) return;
+            if (running) { running=false; cancelAnimationFrame(animId); }
             initGame();
-            running   = true;
-            lastTime  = performance.now();
-            shootCooldown = 0;
-            startBtn.textContent = 'Restart';
+            running=true; lastTime=performance.now(); shootCooldown=0;
+            startBtn.textContent='Restart';
             animId = requestAnimationFrame(loop);
         }
 
-        startBtn.addEventListener('click', () => {
-            if (running) {
-                running = false;
-                cancelAnimationFrame(animId);
-                startGame();
-            } else {
-                startGame();
-            }
-        });
-
-        // ── Keyboard ──────────────────────────────────────────────────────────
+        startBtn.addEventListener('click', startGame);
         document.addEventListener('keydown', e => {
-            keys[e.key] = true;
-            if ([' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-                e.preventDefault();
-            }
+            keys[e.key]=true;
+            if ([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
         });
-        document.addEventListener('keyup', e => { keys[e.key] = false; });
+        document.addEventListener('keyup', e => { keys[e.key]=false; });
 
-        // ── Initial idle render ───────────────────────────────────────────────
-        (function idleRender() {
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, W, H);
-            // stars
-            ctx.fillStyle = 'rgba(255,255,255,0.5)';
-            for (let i = 0; i < 60; i++) {
-                ctx.fillRect((i * 137 + 23) % W, (i * 97 + 11) % H, 1, 1);
-            }
-            // prompt
-            ctx.fillStyle = 'rgba(100,200,255,0.8)';
-            ctx.font = 'bold 22px Segoe UI, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Press  Start Game  to play', W / 2, H / 2);
-            ctx.font = '14px Segoe UI, sans-serif';
-            ctx.fillStyle = 'rgba(255,255,255,0.4)';
-            ctx.fillText('← → to move   Space to shoot', W / 2, H / 2 + 34);
-        })();
+        // ── Idle render ───────────────────────────────────────────────────────
+        ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+        ctx.fillStyle='rgba(255,255,255,0.5)';
+        for (let i=0;i<60;i++) ctx.fillRect((i*137+23)%W,(i*97+11)%H,1,1);
+        ctx.fillStyle='rgba(100,200,255,0.8)';
+        ctx.font='bold 22px Segoe UI,sans-serif'; ctx.textAlign='center';
+        ctx.fillText('Press  Start Game  to play', W/2, H/2);
+        ctx.font='14px Segoe UI,sans-serif'; ctx.fillStyle='rgba(255,255,255,0.4)';
+        ctx.fillText('← → to move   Space to shoot', W/2, H/2+34);
 
+        // ── Boot ──────────────────────────────────────────────────────────────
+        loadPersonalBest();
+        loadLeaderboard();
     })();
     </script>
 </body>
 </html>
-

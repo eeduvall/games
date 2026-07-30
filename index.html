@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Classic Games Collection</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -17,26 +13,22 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
-            padding: 20px;
+            align-items: flex-start;
+            padding: 40px 20px;
         }
 
-        .container {
-            text-align: center;
-            max-width: 900px;
-            width: 100%;
-        }
+        .container { text-align: center; max-width: 960px; width: 100%; }
 
         h1 {
             color: white;
             font-size: 3.5rem;
             margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
             animation: fadeInDown 0.8s ease-out;
         }
 
         .subtitle {
-            color: rgba(255, 255, 255, 0.9);
+            color: rgba(255,255,255,0.9);
             font-size: 1.2rem;
             margin-bottom: 3rem;
             animation: fadeInUp 0.8s ease-out;
@@ -53,37 +45,17 @@
             background: white;
             border-radius: 15px;
             padding: 2rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
             animation: fadeIn 1s ease-out;
             text-decoration: none;
             color: inherit;
             display: block;
         }
-
-        .game-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-        }
-
-        .game-icon {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-        }
-
-        .game-title {
-            font-size: 1.8rem;
-            color: #333;
-            margin-bottom: 0.5rem;
-            font-weight: bold;
-        }
-
-        .game-description {
-            color: #666;
-            font-size: 1rem;
-            line-height: 1.5;
-        }
-
+        .game-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.4); }
+        .game-icon { font-size: 4rem; margin-bottom: 1rem; }
+        .game-title { font-size: 1.8rem; color: #333; margin-bottom: 0.5rem; font-weight: bold; }
+        .game-description { color: #666; font-size: 1rem; line-height: 1.5; }
         .play-button {
             display: inline-block;
             margin-top: 1rem;
@@ -95,44 +67,91 @@
             font-weight: bold;
             transition: transform 0.2s ease;
         }
+        .play-button:hover { transform: scale(1.05); }
 
-        .play-button:hover {
-            transform: scale(1.05);
-        }
-
-        /* Space Invaders card gets a dark cosmic accent */
         .game-card.space {
             background: linear-gradient(145deg, #0f0c29, #1a1a3e);
-            border: 1px solid rgba(100, 200, 255, 0.2);
+            border: 1px solid rgba(100,200,255,0.2);
+        }
+        .game-card.space .game-title  { color: #64c8ff; text-shadow: 0 0 10px rgba(100,200,255,0.4); }
+        .game-card.space .game-description { color: rgba(255,255,255,0.6); }
+        .game-card.space .play-button { background: linear-gradient(135deg, #64c8ff 0%, #0080ff 100%); }
+
+        /* ── Global Leaderboard ── */
+        .leaderboard-section {
+            margin-top: 3rem;
+            background: rgba(255,255,255,0.12);
+            border-radius: 16px;
+            padding: 1.8rem 2rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: fadeIn 1.2s ease-out;
         }
 
-        .game-card.space .game-title {
-            color: #64c8ff;
-            text-shadow: 0 0 10px rgba(100, 200, 255, 0.4);
+        .leaderboard-section h2 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 1.2rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
         }
 
-        .game-card.space .game-description {
-            color: rgba(255, 255, 255, 0.6);
+        .lb-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
         }
 
-        .game-card.space .play-button {
-            background: linear-gradient(135deg, #64c8ff 0%, #0080ff 100%);
+        .lb-tab {
+            padding: 0.45rem 1.2rem;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.4);
+            background: transparent;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
         }
+        .lb-tab:hover  { background: rgba(255,255,255,0.15); color: white; }
+        .lb-tab.active { background: white; color: #764ba2; border-color: white; }
 
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+        .lb-table-wrap { overflow-x: auto; }
 
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to   { opacity: 1; transform: translateY(0); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            color: white;
         }
+        th {
+            padding: 0.5rem 0.8rem;
+            border-bottom: 2px solid rgba(255,255,255,0.25);
+            text-align: left;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        td { padding: 0.5rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        tr:last-child td { border-bottom: none; }
+        .rank { font-weight: bold; color: #ffd700; width: 36px; }
+        .pts  { font-weight: bold; color: #b0ff64; text-align: right; }
+        .game-badge {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+        .badge-snake  { background: rgba(76,175,80,0.3);  color: #8BC34A; }
+        .badge-space  { background: rgba(100,200,255,0.2); color: #64c8ff; }
+        .empty-row td { text-align: center; color: rgba(255,255,255,0.35); padding: 1rem; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to   { opacity: 1; }
-        }
+        @keyframes fadeInDown { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeInUp   { from{opacity:0;transform:translateY(30px)}  to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeIn     { from{opacity:0} to{opacity:1} }
 
         @media (max-width: 600px) {
             h1 { font-size: 2.5rem; }
@@ -147,29 +166,100 @@
         <p class="subtitle">Relive the nostalgia with timeless arcade classics</p>
 
         <div class="games-grid">
-
-            <!-- Snake -->
             <a href="snake.html" class="game-card">
                 <div class="game-icon">🐍</div>
                 <h2 class="game-title">Snake</h2>
-                <p class="game-description">
-                    Guide the snake to eat food and grow longer. Don't hit the walls or yourself!
-                </p>
+                <p class="game-description">Guide the snake to eat food and grow longer. Don't hit the walls or yourself!</p>
                 <span class="play-button">Play Now</span>
             </a>
 
-            <!-- Space Invaders -->
             <a href="space-invaders.html" class="game-card space">
                 <div class="game-icon">👾</div>
                 <h2 class="game-title">Space Invaders</h2>
-                <p class="game-description">
-                    Defend Earth from waves of alien invaders. Shoot them down before they reach you!
-                </p>
+                <p class="game-description">Defend Earth from waves of alien invaders. Shoot them down before they reach you!</p>
                 <span class="play-button">Play Now</span>
             </a>
+        </div>
 
+        <!-- Global leaderboard -->
+        <div class="leaderboard-section">
+            <h2>🏆 Global Leaderboard</h2>
+            <div class="lb-tabs">
+                <button class="lb-tab active" data-game="">All Games</button>
+                <button class="lb-tab" data-game="snake">🐍 Snake</button>
+                <button class="lb-tab" data-game="space-invaders">👾 Space Invaders</button>
+            </div>
+            <div class="lb-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="rank">#</th>
+                            <th>Player</th>
+                            <th>Game</th>
+                            <th class="pts">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lbBody">
+                        <tr class="empty-row"><td colspan="4">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
+    <script>
+        const API    = '/api';
+        const lbBody = document.getElementById('lbBody');
+        let currentGame = '';
+
+        function escHtml(s) {
+            return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        async function loadLeaderboard(game) {
+            lbBody.innerHTML = '<tr class="empty-row"><td colspan="4">Loading…</td></tr>';
+            try {
+                const qs  = game ? `game=${game}&limit=10` : 'limit=10';
+                const res  = await fetch(`${API}/scores/leaderboard?${qs}`);
+                const json = await res.json();
+                if (!json.success) throw new Error(json.error);
+                renderRows(json.data, !game);
+            } catch (_) {
+                lbBody.innerHTML = '<tr class="empty-row"><td colspan="4">Could not load scores — is the server running?</td></tr>';
+            }
+        }
+
+        function renderRows(rows, showGame) {
+            if (!rows.length) {
+                lbBody.innerHTML = '<tr class="empty-row"><td colspan="4">No scores yet — play a game!</td></tr>';
+                return;
+            }
+            lbBody.innerHTML = rows.map((r, i) => {
+                const badge = r.game === 'snake'
+                    ? '<span class="game-badge badge-snake">🐍 Snake</span>'
+                    : '<span class="game-badge badge-space">👾 Space Invaders</span>';
+                return `<tr>
+                    <td class="rank">${i + 1}</td>
+                    <td>${escHtml(r.username)}</td>
+                    <td>${showGame ? badge : '—'}</td>
+                    <td class="pts">${r.score}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Tab switching
+        document.querySelectorAll('.lb-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentGame = tab.dataset.game;
+                loadLeaderboard(currentGame);
+            });
+        });
+
+        // Initial load
+        loadLeaderboard('');
+    </script>
 </body>
 </html>
 

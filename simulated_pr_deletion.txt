@@ -1,0 +1,1 @@
+This file represents a simulated deletion of a pull request.
