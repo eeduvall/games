@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tank Shooter - Classic Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-bottom: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        #gameCanvas {
+            border: 3px solid #ecf0f1;
+            border-radius: 10px;
+            background: #1a1a1a;
+            display: block;
+        }
+
+        .controls {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-over-content h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-over-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .restart-button {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            background: white;
+            color: #e74c3c;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+        }
+
+        .restart-button:hover {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            #gameCanvas {
+                width: 100%;
+                height: auto;
+            }
+
+            .score-board {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-button">← Back to Menu</a>
+        <h1>🚜 Tank Shooter</h1>
+    </div>
+
+    <div class="game-container">
+        <div class="score-board">
+            <div class="score-item">
+                Score: <span id="score">0</span>
+            </div>
+            <div class="score-item">
+                High Score: <span id="highScore">0</span>
+            </div>
+            <div class="score-item">
+                Lives: <span id="lives">3</span>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="600" height="700"></canvas>
+
+        <div class="controls">
+            <p><strong>Controls:</strong> Arrow Keys (← →) to move | SPACE to shoot</p>
+            <p>Destroy enemy tanks and avoid their bullets!</p>
+        </div>
+    </div>
+
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <div class="game-over-content">
+            <h2>💥 GAME OVER</h2>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <button class="restart-button" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Game state
+        let gameRunning = true;
+        let score = 0;
+        let lives = 3;
+        let highScore = localStorage.getItem('tankShooterHighScore') || 0;
+        let keys = {};
+        let lastShotTime = 0;
+        const SHOT_COOLDOWN = 300; // milliseconds
+
+        // Update displays
+        document.getElementById('score').textContent = score;
+        document.getElementById('highScore').textContent = highScore;
+        document.getElementById('lives').textContent = lives;
+
+        // Player tank
+        const player = {
+            x: canvas.width / 2 - 25,
+            y: canvas.height - 80,
+            width: 50,
+            height: 50,
+            speed: 5,
+            color: '#27ae60'
+        };
+
+        // Arrays for game objects
+        let playerBullets = [];
+        let enemies = [];
+        let enemyBullets = [];
+
+        // Enemy spawn settings
+        let lastEnemySpawn = 0;
+        const ENEMY_SPAWN_INTERVAL = 1500; // milliseconds
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            if (e.key === ' ' && gameRunning) {
+                e.preventDefault();
+                shootPlayerBullet();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Shoot player bullet
+        function shootPlayerBullet() {
+            const now = Date.now();
+            if (now - lastShotTime >= SHOT_COOLDOWN) {
+                playerBullets.push({
+                    x: player.x + player.width / 2 - 3,
+                    y: player.y,
+                    width: 6,
+                    height: 15,
+                    speed: 8,
+                    color: '#f39c12'
+                });
+                lastShotTime = now;
+            }
+        }
+
+        // Spawn enemy
+        function spawnEnemy() {
+            const x = Math.random() * (canvas.width - 50);
+            enemies.push({
+                x: x,
+                y: -50,
+                width: 50,
+                height: 50,
+                speed: 1 + Math.random() * 1.5,
+                color: '#e74c3c',
+                lastShot: Date.now()
+            });
+        }
+
+        // Enemy shoots
+        function enemyShoot(enemy) {
+            const now = Date.now();
+            if (now - enemy.lastShot >= 2000) { // Shoot every 2 seconds
+                enemyBullets.push({
+                    x: enemy.x + enemy.width / 2 - 3,
+                    y: enemy.y + enemy.height,
+                    width: 6,
+                    height: 15,
+                    speed: 4,
+                    color: '#e74c3c'
+                });
+                enemy.lastShot = now;
+            }
+        }
+
+        // Draw tank
+        function drawTank(tank, isPlayer = false) {
+            ctx.fillStyle = tank.color;
+            
+            // Tank body
+            ctx.fillRect(tank.x + 10, tank.y + 20, 30, 25);
+            
+            // Tank turret
+            ctx.fillRect(tank.x + 20, tank.y + 10, 10, 20);
+            
+            // Tank tracks
+            ctx.fillStyle = '#34495e';
+            ctx.fillRect(tank.x, tank.y + 30, 10, 15);
+            ctx.fillRect(tank.x + 40, tank.y + 30, 10, 15);
+            
+            // Tank barrel
+            ctx.fillStyle = tank.color;
+            if (isPlayer) {
+                ctx.fillRect(tank.x + 22, tank.y, 6, 15);
+            } else {
+                ctx.fillRect(tank.x + 22, tank.y + 35, 6, 15);
+            }
+        }
+
+        // Draw bullet
+        function drawBullet(bullet) {
+            ctx.fillStyle = bullet.color;
+            ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+        }
+
+        // Check collision
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        // Update game
+        function update() {
+            if (!gameRunning) return;
+
+            // Move player
+            if (keys['ArrowLeft'] && player.x > 0) {
+                player.x -= player.speed;
+            }
+            if (keys['ArrowRight'] && player.x < canvas.width - player.width) {
+                player.x += player.speed;
+            }
+
+            // Move player bullets
+            playerBullets = playerBullets.filter(bullet => {
+                bullet.y -= bullet.speed;
+                return bullet.y > -bullet.height;
+            });
+
+            // Move enemy bullets
+            enemyBullets = enemyBullets.filter(bullet => {
+                bullet.y += bullet.speed;
+                return bullet.y < canvas.height;
+            });
+
+            // Spawn enemies
+            const now = Date.now();
+            if (now - lastEnemySpawn >= ENEMY_SPAWN_INTERVAL) {
+                spawnEnemy();
+                lastEnemySpawn = now;
+            }
+
+            // Move enemies and make them shoot
+            enemies = enemies.filter(enemy => {
+                enemy.y += enemy.speed;
+                
+                // Enemy shoots randomly
+                if (Math.random() < 0.01) {
+                    enemyShoot(enemy);
+                }
+                
+                // Remove if off screen
+                if (enemy.y > canvas.height) {
+                    return false;
+                }
+                return true;
+            });
+
+            // Check bullet-enemy collisions
+            playerBullets = playerBullets.filter(bullet => {
+                let hit = false;
+                enemies = enemies.filter(enemy => {
+                    if (checkCollision(bullet, enemy)) {
+                        hit = true;
+                        score += 10;
+                        document.getElementById('score').textContent = score;
+                        
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('tankShooterHighScore', highScore);
+                            document.getElementById('highScore').textContent = highScore;
+                        }
+                        return false;
+                    }
+                    return true;
+                });
+                return !hit;
+            });
+
+            // Check enemy bullet-player collisions
+            enemyBullets = enemyBullets.filter(bullet => {
+                if (checkCollision(bullet, player)) {
+                    lives--;
+                    document.getElementById('lives').textContent = lives;
+                    
+                    if (lives <= 0) {
+                        gameOver();
+                    }
+                    return false;
+                }
+                return true;
+            });
+
+            // Check enemy-player collisions
+            enemies = enemies.filter(enemy => {
+                if (checkCollision(enemy, player)) {
+                    lives--;
+                    document.getElementById('lives').textContent = lives;
+                    
+                    if (lives <= 0) {
+                        gameOver();
+                    }
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        // Draw everything
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid background
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+
+            // Draw player
+            drawTank(player, true);
+
+            // Draw bullets
+            playerBullets.forEach(drawBullet);
+            enemyBullets.forEach(drawBullet);
+
+            // Draw enemies
+            enemies.forEach(enemy => drawTank(enemy, false));
+        }
+
+        // Game loop
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOverOverlay').style.display = 'flex';
+        }
+
+        // Restart game
+        function restartGame() {
+            gameRunning = true;
+            score = 0;
+            lives = 3;
+            player.x = canvas.width / 2 - 25;
+            playerBullets = [];
+            enemies = [];
+            enemyBullets = [];
+            lastEnemySpawn = Date.now();
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('gameOverOverlay').style.display = 'none';
+        }
+
+        // Start game
+        gameLoop();
+    </script>
+</body>
+</html>
