@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            color: #333;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .stat-card .subtext {
+            color: #999;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .game-stats {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .game-stats h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .game-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .game-row:last-child {
+            border-bottom: none;
+        }
+
+        .game-row.header {
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .game-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .game-icon {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        .recent-events {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .recent-events h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .event-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-type {
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .event-details {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .event-time {
+            color: #999;
+            font-size: 0.85rem;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            margin: 0 0.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 2rem;
+        }
+
+        .error {
+            background: #ff4d4d;
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .game-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .game-row.header {
+                display: none;
+            }
+
+            .event-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Analytics Dashboard</h1>
+
+        <div class="controls">
+            <button onclick="loadDashboard()">🔄 Refresh</button>
+            <button onclick="window.location.href='index.html'">🏠 Back to Games</button>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="loading" class="loading">Loading analytics data...</div>
+
+        <div id="dashboard" style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Sessions</h3>
+                    <div class="value" id="totalSessions">0</div>
+                    <div class="subtext">All time</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Events</h3>
+                    <div class="value" id="totalEvents">0</div>
+                    <div class="subtext">All time</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Last 24 Hours</h3>
+                    <div class="value" id="last24h">0</div>
+                    <div class="subtext">events</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Last 7 Days</h3>
+                    <div class="value" id="last7d">0</div>
+                    <div class="subtext">events</div>
+                </div>
+            </div>
+
+            <div class="game-stats">
+                <h2>Game Statistics</h2>
+                <div class="game-row header">
+                    <div>Game</div>
+                    <div>Sessions</div>
+                    <div>High Score</div>
+                    <div>Avg Score</div>
+                    <div>Play Time</div>
+                </div>
+                <div id="gameStats"></div>
+            </div>
+
+            <div class="recent-events">
+                <h2>Recent Events</h2>
+                <div id="recentEvents"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/analytics';
+
+        async function loadDashboard() {
+            const loading = document.getElementById('loading');
+            const dashboard = document.getElementById('dashboard');
+            const error = document.getElementById('error');
+
+            loading.style.display = 'block';
+            dashboard.style.display = 'none';
+            error.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/dashboard`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+
+                if (data.success) {
+                    renderDashboard(data.dashboard);
+                    loading.style.display = 'none';
+                    dashboard.style.display = 'block';
+                } else {
+                    throw new Error('Failed to load dashboard data');
+                }
+            } catch (err) {
+                console.error('Error loading dashboard:', err);
+                error.textContent = `Error: ${err.message}. Make sure the server is running on port 3000.`;
+                error.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        }
+
+        function renderDashboard(data) {
+            // Overall stats
+            document.getElementById('totalSessions').textContent = data.overall.totalSessions;
+            document.getElementById('totalEvents').textContent = data.overall.totalEvents;
+            document.getElementById('last24h').textContent = data.last24Hours.events;
+            document.getElementById('last7d').textContent = data.last7Days.events;
+
+            // Game stats
+            const gameStatsContainer = document.getElementById('gameStats');
+            gameStatsContainer.innerHTML = '';
+
+            const gameIcons = {
+                'snake': '🐍',
+                'space-invaders': '👾',
+                'unknown': '🎮'
+            };
+
+            Object.entries(data.overall.gameStats).forEach(([game, stats]) => {
+                const row = document.createElement('div');
+                row.className = 'game-row';
+                
+                const playTimeMinutes = Math.round(stats.totalPlayTime / 60000);
+                
+                row.innerHTML = `
+                    <div class="game-name">
+                        <span class="game-icon">${gameIcons[game] || '🎮'}</span>
+                        ${game}
+                    </div>
+                    <div>${stats.sessions}</div>
+                    <div>${stats.highScore}</div>
+                    <div>${Math.round(stats.averageScore)}</div>
+                    <div>${playTimeMinutes}m</div>
+                `;
+                
+                gameStatsContainer.appendChild(row);
+            });
+
+            // Recent events
+            const recentEventsContainer = document.getElementById('recentEvents');
+            recentEventsContainer.innerHTML = '';
+
+            data.recentEvents.forEach(event => {
+                const item = document.createElement('div');
+                item.className = 'event-item';
+                
+                const time = new Date(event.timestamp);
+                const timeStr = time.toLocaleTimeString();
+                
+                let details = `${event.game || 'unknown'}`;
+                if (event.score !== undefined) {
+                    details += ` - Score: ${event.score}`;
+                }
+                
+                item.innerHTML = `
+                    <div class="event-type">${event.eventType}</div>
+                    <div class="event-details">${details}</div>
+                    <div class="event-time">${timeStr}</div>
+                `;
+                
+                recentEventsContainer.appendChild(item);
+            });
+        }
+
+        // Load dashboard on page load
+        loadDashboard();
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>
