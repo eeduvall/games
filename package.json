@@ -1,0 +1,27 @@
+{
+  "name": "games-analytics",
+  "version": "1.0.0",
+  "description": "Classic games collection with analytics backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/analytics.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eeduvall/games.git"
+  },
+  "keywords": ["games", "analytics", "express"],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/eeduvall/games/issues"
+  },
+  "homepage": "https://github.com/eeduvall/games#readme",
+  "dependencies": {
+    "body-parser": "^2.3.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
